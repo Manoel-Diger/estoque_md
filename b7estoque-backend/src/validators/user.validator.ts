@@ -18,7 +18,7 @@ export const userIdSchema = z.object({
 export const updateUserSchema = z.object({
     name: z.string().min(2, 'Nome é obrigatório').max(255).optional(),
     email: z.email('Formato de email inválido').optional(),
-    pasword: z.string().min(6, 'Senha deve ter no mínimo 6 caracteres').optional(),
+    password: z.preprocess(v => v || undefined, z.string().min(6, 'Senha deve ter no mínimo 6 caracteres').optional()),
     isAdmin: z.boolean().optional(),
     avatar: z.string().nullable().optional()
 });
