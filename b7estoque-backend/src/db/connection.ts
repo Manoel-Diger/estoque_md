@@ -1,18 +1,18 @@
 ﻿import { drizzle } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
 
-if (!process.env.DATABASE_URL) {
-    throw new Error('DATABASE_URL environment variable is not set');
-}
+const url = process.env.DATABASE_URL?.trim();
+if (!url) throw new Error('DATABASE_URL não configurada');
 
-const isProduction = process.env.NODE_ENV === 'production';
+// SSL somente para o Supabase; o banco local no Docker segue sem SSL
+const isSupabase = /\.supabase\.(co|com)/.test(url);
 
-const queryClient = postgres(process.env.DATABASE_URL, {
+const queryClient = postgres(url, {
     prepare: false,
-    max: isProduction ? 1 : 10,
+    max: process.env.VERCEL ? 1 : 10,
     idle_timeout: 20,
     connect_timeout: 10,
-    ssl: isProduction ? 'require' : undefined,
+    ssl: isSupabase ? 'require' : undefined,
 });
 
 export const db = drizzle(queryClient);
