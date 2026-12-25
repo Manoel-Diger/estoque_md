@@ -1,6 +1,6 @@
 import { NextFunction, Request, Response } from "express";
 import { ZodError } from "zod";
-import { AppError } from "../utils/apperror";
+import { AppError } from "../utils/apperror.js";
 
 export const globalErrorHandler = (
     error: Error,

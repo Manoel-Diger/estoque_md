@@ -1,6 +1,6 @@
 import { RequestHandler } from 'express';
-import { AppError } from '../utils/apperror';
-import * as userService from '../services/user.service';
+import { AppError } from '../utils/apperror.js';
+import * as userService from '../services/user.service.js';
 
 export const authMiddleware: RequestHandler = async (req, res, next) => {
     const notAuthorizedError = new AppError('Não autorizado', 401);

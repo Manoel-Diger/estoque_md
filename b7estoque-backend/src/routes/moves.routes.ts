@@ -1,5 +1,5 @@
 import { Router } from "express";
-import * as moveController from '../controllers/move.controller';
+import * as moveController from '../controllers/move.controller.js';
 
 const router = Router();
 

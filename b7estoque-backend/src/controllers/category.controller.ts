@@ -1,7 +1,7 @@
 import { RequestHandler } from "express";
-import * as categoryService from '../services/category.service';
-import { categoryIdSchema, createCategorySchema, listCategoriesSchema, updateCategorySchema } from "../validators/category.validator";
-import { AppError } from "../utils/apperror";
+import * as categoryService from '../services/category.service.js';
+import { categoryIdSchema, createCategorySchema, listCategoriesSchema, updateCategorySchema } from "../validators/category.validator.js";
+import { AppError } from "../utils/apperror.js";
 
 export const createCategory: RequestHandler = async (req, res) => {
     const data = createCategorySchema.parse(req.body);

@@ -1,7 +1,7 @@
 import { RequestHandler } from "express";
-import { createMoveSchema, listMovesSchema } from "../validators/move.validator";
-import { AppError } from "../utils/apperror";
-import * as moveService from '../services/move.service';
+import { createMoveSchema, listMovesSchema } from "../validators/move.validator.js";
+import { AppError } from "../utils/apperror.js";
+import * as moveService from '../services/move.service.js';
 
 export const addMove: RequestHandler = async (req, res) => {
     if (!req.user) throw new AppError('Não autorizado', 401);

@@ -1,7 +1,7 @@
 import { RequestHandler } from 'express';
-import * as dashboardService from '../services/dashboard.service';
-import * as analytics from '../services/analytics.service';
-import { analyticsSchema, dateRangeSchema } from '../validators/dashboard.validator';
+import * as dashboardService from '../services/dashboard.service.js';
+import * as analytics from '../services/analytics.service.js';
+import { analyticsSchema, dateRangeSchema } from '../validators/dashboard.validator.js';
 
 export const getInventoryValue: RequestHandler = async (req, res) => {
     const totalValue = await dashboardService.getInventoryValue();

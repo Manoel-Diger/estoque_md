@@ -1,10 +1,10 @@
 import { eq, isNull } from "drizzle-orm";
-import { db } from "../db/connection";
-import { NewUser, User, users } from "../db/schema";
+import { db } from "../db/connection.js";
+import { NewUser, User, users } from "../db/schema/index.js";
 import bcrypt from 'bcrypt';
 import crypto from 'crypto';
-import { AppError } from "../utils/apperror";
-import { deleteAvatar } from "./file.service";
+import { AppError } from "../utils/apperror.js";
+import { deleteAvatar } from "./file.service.js";
 
 export const login = async (email: string, password: string) => {
     const user = await getUserByEmail(email);

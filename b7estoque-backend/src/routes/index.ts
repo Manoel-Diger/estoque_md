@@ -1,11 +1,11 @@
 import { Router, Request, Response } from 'express';
-import userRoutes from './user.routes';
-import authRoutes from './auth.routes';
-import categoriesRoutes from './categories.routes';
-import productsRoutes from './products.routes';
-import movesRoutes from './moves.routes';
-import dashboardRoutes from './dashboard.routes';
-import { authMiddleware } from '../middlewares/auth.middleware';
+import userRoutes from './user.routes.js';
+import authRoutes from './auth.routes.js';
+import categoriesRoutes from './categories.routes.js';
+import productsRoutes from './products.routes.js';
+import movesRoutes from './moves.routes.js';
+import dashboardRoutes from './dashboard.routes.js';
+import { authMiddleware } from '../middlewares/auth.middleware.js';
 
 const router = Router();
 

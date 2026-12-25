@@ -1,6 +1,6 @@
 import { integer, numeric, pgEnum, pgTable, timestamp, uuid } from "drizzle-orm/pg-core";
-import { products } from "./products";
-import { users } from "./users";
+import { products } from "./products.js";
+import { users } from "./users.js";
 
 export const moveTypeEnum = pgEnum('move_type', ['in', 'out']);
 

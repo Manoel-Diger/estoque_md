@@ -1,8 +1,8 @@
 import { and, eq, gte, ilike, lte, isNull, sql } from "drizzle-orm";
-import { db } from "../db/connection";
-import { moves, NewMove, products } from "../db/schema";
-import { AppError } from "../utils/apperror";
-import { ListMovesInput } from "../validators/move.validator";
+import { db } from "../db/connection.js";
+import { moves, NewMove, products } from "../db/schema/index.js";
+import { AppError } from "../utils/apperror.js";
+import { ListMovesInput } from "../validators/move.validator.js";
 
 export const addMove = async (data: Omit<NewMove, 'unitPrice'>) => {
     return await db.transaction(async (tx) => {

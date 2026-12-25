@@ -1,8 +1,8 @@
 import { and, eq, ilike, isNull, sql } from "drizzle-orm";
-import { db } from "../db/connection";
-import { categories, NewProduct, products } from "../db/schema";
-import { AppError } from "../utils/apperror";
-import * as categoryService from './category.service';
+import { db } from "../db/connection.js";
+import { categories, NewProduct, products } from "../db/schema/index.js";
+import { AppError } from "../utils/apperror.js";
+import * as categoryService from './category.service.js';
 
 export const createProduct = async (data: NewProduct) => {
     const category = await categoryService.getCategoryById(data.categoryId);

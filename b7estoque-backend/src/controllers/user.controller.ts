@@ -1,8 +1,8 @@
 import { RequestHandler } from "express";
-import { createUserSchema, listUsersSchema, updateUserSchema, userIdSchema } from "../validators/user.validator";
-import * as userService from '../services/user.service';
-import { AppError } from "../utils/apperror";
-import { saveAvatar } from "../services/file.service";
+import { createUserSchema, listUsersSchema, updateUserSchema, userIdSchema } from "../validators/user.validator.js";
+import * as userService from '../services/user.service.js';
+import { AppError } from "../utils/apperror.js";
+import { saveAvatar } from "../services/file.service.js";
 
 export const createUser: RequestHandler = async (req, res) => {
     const data = createUserSchema.parse(req.body);

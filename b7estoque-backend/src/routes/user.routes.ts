@@ -1,8 +1,8 @@
 import { RequestHandler } from 'express';
-import { AppError } from '../utils/apperror';
+import { AppError } from '../utils/apperror.js';
 import { Router } from "express";
-import * as userController from '../controllers/user.controller';
-import { uploadAvatar } from "../middlewares/upload.middleware";
+import * as userController from '../controllers/user.controller.js';
+import { uploadAvatar } from "../middlewares/upload.middleware.js";
 
 const router = Router();
 

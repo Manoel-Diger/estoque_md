@@ -1,7 +1,7 @@
 import { and, eq, gte, isNull, lte, sql } from "drizzle-orm"
-import { db } from "../db/connection"
-import { moves, products } from "../db/schema"
-import { DateRangeInput } from "../validators/dashboard.validator";
+import { db } from "../db/connection.js"
+import { moves, products } from "../db/schema/index.js"
+import { DateRangeInput } from "../validators/dashboard.validator.js";
 
 export const getInventoryValue = async () => {
     const result = await db

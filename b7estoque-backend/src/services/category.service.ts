@@ -1,7 +1,7 @@
 import { and, eq, isNull, sql } from "drizzle-orm";
-import { db } from "../db/connection";
-import { categories, NewCategory, products } from "../db/schema";
-import { AppError } from "../utils/apperror";
+import { db } from "../db/connection.js";
+import { categories, NewCategory, products } from "../db/schema/index.js";
+import { AppError } from "../utils/apperror.js";
 
 export const createCategory = async (data: NewCategory) => {
     const result = await db.insert(categories).values(data).returning();

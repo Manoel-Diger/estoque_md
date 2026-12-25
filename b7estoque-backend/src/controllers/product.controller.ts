@@ -1,7 +1,7 @@
 import { RequestHandler } from "express";
-import * as productService from '../services/product.service';
-import { createProductSchema, listProductsSchema, productIdSchema, updateProductSchema } from "../validators/product.validator";
-import { AppError } from "../utils/apperror";
+import * as productService from '../services/product.service.js';
+import { createProductSchema, listProductsSchema, productIdSchema, updateProductSchema } from "../validators/product.validator.js";
+import { AppError } from "../utils/apperror.js";
 
 export const createProduct: RequestHandler = async (req, res) => {
     const data = createProductSchema.parse(req.body);

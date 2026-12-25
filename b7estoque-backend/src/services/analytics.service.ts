@@ -1,6 +1,6 @@
 import { and, eq, gte, isNull, lte } from "drizzle-orm";
-import { db } from "../db/connection";
-import { categories, moves, products } from "../db/schema";
+import { db } from "../db/connection.js";
+import { categories, moves, products } from "../db/schema/index.js";
 
 // Datas do filtro são do fuso de Belém/Brasília (UTC-3)
 const day = (d: Date) => new Date(d.getTime() - 3 * 36e5).toISOString().slice(0, 10);
