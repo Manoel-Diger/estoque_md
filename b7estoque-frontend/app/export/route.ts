@@ -19,12 +19,12 @@ export async function GET(req: NextRequest) {
         const clean = Object.fromEntries(Object.entries(filters).filter(([k, v]) => v && k !== "page"))
         if (type === "moves") {
             res = await all("/api/moves", { ...clean, limit: 100000 })
-            head = ["Data", "Tipo", "Produto", "Quantidade", "Valor unitário", "Total"]
-            rows = res.data?.map((m: Row) => [date(m.createdAt), m.type === "in" ? "Entrada" : "Saída", m.productName, num(m.quantity), money(m.unitPrice), money(m.unitPrice * m.quantity)])
+            head = ["Data", "Tipo", "Produto", "Quantidade", "Valor unitário", "Total", "Saldo após"]
+            rows = res.data?.map((m: Row) => [date(m.createdAt), m.type === "in" ? "Entrada" : "Saída", m.productName, num(m.quantity), money(m.unitPrice), money(m.total ?? m.unitPrice * m.quantity), num(m.balanceAfter)])
         } else if (type === "products") {
             res = await all("/api/products", { ...clean, limit: 100000 })
-            head = ["Produto", "Categoria", "Unidade", "Saldo", "Mínimo", "Máximo", "Preço unitário", "Valor em estoque"]
-            rows = res.data?.map((p: Row) => [p.name, p.categoryName, p.unitType, num(p.quantity), num(p.minimumQuantity), num(p.maximumQuantity), money(p.unitPrice), money(p.unitPrice * p.quantity)])
+            head = ["Produto", "Categoria", "Unidade", "Saldo", "Mínimo", "Máximo", "Custo médio", "Preço de venda", "Valor em estoque"]
+            rows = res.data?.map((p: Row) => [p.name, p.categoryName, p.unitType, num(p.quantity), num(p.minimumQuantity), num(p.maximumQuantity), money(p.unitPrice), money(p.salePrice), money(p.unitPrice * p.quantity)])
         } else if (type === "categories") {
             res = await all("/api/categories", { includeProductCount: true })
             head = ["Categoria", "Produtos"]

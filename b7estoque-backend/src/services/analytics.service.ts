@@ -9,7 +9,7 @@ const between = (s: string, e: string) => db.select().from(moves).where(and(
     lte(moves.createdAt, new Date(e + "T23:59:59.999-03:00"))));
 const total = (list: (typeof moves.$inferSelect)[]) => {
     const r = { in: 0, out: 0, inCount: 0, outCount: 0 };
-    for (const m of list) { r[m.type] += Number(m.quantity) * m.unitPrice; r[`${m.type}Count`]++; }
+    for (const m of list) { r[m.type] += Number(m.quantity) * (m.unitCost ?? m.unitPrice); r[`${m.type}Count`]++; }
     return r;
 };
 
@@ -25,7 +25,7 @@ export const getAnalytics = async (start: string, end: string, cStart?: string, 
     const outQty = new Map<string, number>();
     for (const m of list) {
         const p = series.get(day(m.createdAt).slice(0, byMonth ? 7 : 10));
-        if (p) p[m.type] += Number(m.quantity) * m.unitPrice;
+        if (p) p[m.type] += Number(m.quantity) * (m.unitCost ?? m.unitPrice);
         if (m.type === "out") outQty.set(m.productId, (outQty.get(m.productId) ?? 0) + Number(m.quantity));
     }
     // Situação do estoque: sempre pelos últimos 30 dias, sem depender do período escolhido

@@ -67,6 +67,8 @@ export default async function Page({ searchParams }: Props) {
                         <TableHead>Produto</TableHead>
                         <TableHead>Qtd</TableHead>
                         <TableHead>Valor Unit.</TableHead>
+                        <TableHead>Total</TableHead>
+                        <TableHead>Saldo</TableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>

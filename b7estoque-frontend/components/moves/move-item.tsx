@@ -18,6 +18,8 @@ export const MoveItem = ({ move }: Props) => {
             <TableCell>{move.productName || move.productId}</TableCell>
             <TableCell>{move.quantity}</TableCell>
             <TableCell>{formatCurrency(move.unitPrice)}</TableCell>
+            <TableCell>{formatCurrency(move.total ?? Math.round(move.unitPrice * Number(move.quantity)))}</TableCell>
+            <TableCell>{move.balanceAfter ?? "—"}</TableCell>
         </TableRow>
     );
 };

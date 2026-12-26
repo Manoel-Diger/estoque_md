@@ -68,7 +68,8 @@ export default async function Page({ searchParams }: Props) {
                         <TableRow>
                             <TableHead>Nome</TableHead>
                             <TableHead className="hidden lg:block">Categoria</TableHead>
-                            <TableHead className="hidden w-25 sm:table-cell">Preço Unit.</TableHead>
+                            <TableHead className="hidden w-25 sm:table-cell">Custo</TableHead>
+                            <TableHead className="hidden w-25 sm:table-cell">Venda</TableHead>
                             <TableHead className="w-25">Qt. em Estoque</TableHead>
                             <TableHead className="w-37.5">Ações</TableHead>
                         </TableRow>

@@ -4,6 +4,7 @@ export type Product = {
     categoryId: string;
     categoryName?: string;
     unitPrice: number; // in cents
+    salePrice: number; // in cents
     unitType: "kg" | "g" | "l" | "ml" | "un";
     quantity: number; // current stock
     minimumQuantity: number;

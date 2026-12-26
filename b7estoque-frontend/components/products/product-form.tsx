@@ -69,7 +69,7 @@ export const ProductForm = ({ categories, product }: Props) => {
 
                     <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-2">
-                            <Label htmlFor="unitPrice">Preço Unitário (em R$)</Label>
+                            <Label htmlFor="unitPrice">Preço de compra / custo (R$)</Label>
                             <Input
                                 id="unitPrice"
                                 name="unitPrice"
@@ -78,6 +78,17 @@ export const ProductForm = ({ categories, product }: Props) => {
                                 defaultValue={product ? fromCents(product.unitPrice) : 0}
                             />
                             <FieldError errors={state?.fieldErrors?.unitPrice} />
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="salePrice">Preço de venda (R$)</Label>
+                            <Input
+                                id="salePrice"
+                                name="salePrice"
+                                type="number"
+                                step="0.01"
+                                defaultValue={product ? fromCents(product.salePrice) : 0}
+                            />
+                            <FieldError errors={state?.fieldErrors?.salePrice} />
                         </div>
 
                         <div className="space-y-2">

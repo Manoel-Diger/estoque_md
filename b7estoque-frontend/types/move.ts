@@ -8,6 +8,8 @@ export type Move = {
     type: MoveType;
     quantity: number;
     unitPrice: number;
+    total?: number | null;
+    balanceAfter?: string | null;
     date?: string;
     createdAt?: string;
 };
@@ -16,4 +18,5 @@ export type MovePayload = {
     productId: string;
     type: MoveType;
     quantity: number;
+    unitPrice?: number;
 };

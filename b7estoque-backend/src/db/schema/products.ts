@@ -8,6 +8,7 @@ export const products = pgTable('products', {
     name: text('name').notNull(),
     categoryId: uuid('category_id').notNull().references(() => categories.id),
     unitPrice: integer('unit_price').notNull(),
+    salePrice: integer('sale_price').notNull().default(0),
     unitType: unitTypeEnum('unit_type').notNull().default('un'),
     quantity: numeric('quantity').notNull().default('0'),
     minimumQuantity: numeric('minimum_quantity').notNull().default('0'),

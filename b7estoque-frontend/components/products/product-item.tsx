@@ -32,6 +32,7 @@ export const ProductItem = ({ product }: Props) => {
 			<TableCell>{product.name}</TableCell>
 			<TableCell className="hidden lg:block">{product.categoryName || "Sem categoria"}</TableCell>
 			<TableCell className="hidden sm:table-cell">{formatCurrency(product.unitPrice)}</TableCell>
+			<TableCell className="hidden sm:table-cell">{formatCurrency(product.salePrice)}</TableCell>
 			<TableCell>
 				{product.quantity} {product.unitType}
 			</TableCell>

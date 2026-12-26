@@ -1,4 +1,4 @@
-import { integer, numeric, pgEnum, pgTable, timestamp, uuid } from "drizzle-orm/pg-core";
+import { integer, numeric, pgEnum, text, pgTable, timestamp, uuid } from "drizzle-orm/pg-core";
 import { products } from "./products.js";
 import { users } from "./users.js";
 
@@ -11,6 +11,10 @@ export const moves = pgTable('moves', {
     type: moveTypeEnum('type').notNull(),
     quantity: numeric('quantity').notNull(),
     unitPrice: integer('unit_price').notNull(),
+    total: integer('total'),
+    unitCost: integer('unit_cost'),
+    balanceAfter: numeric('balance_after'),
+    productName: text('product_name'),
     createdAt: timestamp('created_at').notNull().defaultNow()
 });
 

@@ -8,6 +8,13 @@
       "when": 1768229281800,
       "tag": "0000_optimal_carnage",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798265345656,
+      "tag": "0001_precos",
+      "breakpoints": true
     }
   ]
 }

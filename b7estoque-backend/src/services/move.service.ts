@@ -4,12 +4,14 @@ import { moves, NewMove, products } from "../db/schema/index.js";
 import { AppError } from "../utils/apperror.js";
 import { ListMovesInput } from "../validators/move.validator.js";
 
-export const addMove = async (data: Omit<NewMove, 'unitPrice'>) => {
+export const addMove = async (data: Pick<NewMove, 'productId' | 'userId' | 'type' | 'quantity'> & { unitPrice?: number }) => {
     return await db.transaction(async (tx) => {
         const productResults = await tx
             .select({
                 quantity: products.quantity,
-                unitPrice: products.unitPrice
+                unitPrice: products.unitPrice,
+                salePrice: products.salePrice,
+                name: products.name
             })
             .from(products)
             .where(and(eq(products.id, data.productId), isNull(products.deletedAt)))
@@ -28,20 +30,30 @@ export const addMove = async (data: Omit<NewMove, 'unitPrice'>) => {
             }
         }
 
-        const unitPrice = productResults[0].unitPrice;
+        const product = productResults[0];
+        const cost = product.unitPrice; // custo médio atual, em centavos
+        // Entrada: preço de compra informado. Saída: preço de venda do cadastro, salvo se informado outro.
+        const unitPrice = data.unitPrice ?? (data.type === 'in' ? cost : product.salePrice);
+        const newQty = Number((data.type === 'in' ? currentQty + moveQty : currentQty - moveQty).toFixed(3));
+        // Custo médio ponderado: só a entrada altera
+        const newCost = data.type === 'out' ? cost
+            : currentQty <= 0 ? unitPrice
+            : Math.round((currentQty * cost + moveQty * unitPrice) / (currentQty + moveQty));
 
-        const result = await tx
+        const [move] = await tx
             .insert(moves)
-            .values({ ...data, unitPrice })
+            .values({
+                ...data, unitPrice,
+                total: Math.round(moveQty * unitPrice),
+                unitCost: data.type === 'in' ? unitPrice : cost,
+                balanceAfter: newQty.toString(),
+                productName: product.name
+            })
             .returning();
-
-        const move = result[0];
-
-        const newQty = data.type === 'in' ? currentQty + moveQty : currentQty - moveQty;
 
         await tx
             .update(products)
-            .set({ quantity: Number(newQty.toFixed(3)).toString(), updatedAt: new Date() })
+            .set({ quantity: newQty.toString(), unitPrice: newCost, updatedAt: new Date() })
             .where(eq(products.id, data.productId));
 
         return move;
@@ -64,7 +76,9 @@ export const listMoves = async (filters: ListMovesInput) => {
         .select({
             id: moves.id,
             productId: moves.productId,
-            productName: products.name,
+            productName: sql<string>`coalesce(${moves.productName}, ${products.name})`,
+            total: moves.total,
+            balanceAfter: moves.balanceAfter,
             userId: moves.userId,
             type: moves.type,
             quantity: moves.quantity,

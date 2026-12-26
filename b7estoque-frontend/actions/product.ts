@@ -15,6 +15,7 @@ export async function upsertProductAction(prevState: any, formData: FormData) {
     name: formData.get('name'),
     categoryId: formData.get('categoryId'),
     unitPrice: formData.get('unitPrice'),
+    salePrice: formData.get('salePrice'),
     unitType: formData.get('unitType'),
     quantity: formData.get('quantity'),
     minimumQuantity: formData.get('minimumQuantity'),
@@ -31,10 +32,11 @@ export async function upsertProductAction(prevState: any, formData: FormData) {
     }
   }
 
-  const { unitPrice, ...otherData } = validation.data
+  const { unitPrice, salePrice, ...otherData } = validation.data
   const payload = {
     ...otherData,
-    unitPrice: toCents(unitPrice) // Convert to cents
+    unitPrice: toCents(unitPrice),
+    salePrice: toCents(salePrice) // Convert to cents
   }
 
   const upsertReq = await productService.upsertProduct(id, payload);

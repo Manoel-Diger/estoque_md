@@ -28,6 +28,14 @@ export const MoveForm = () => {
     // Selection state
     const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
 
+    const [type, setType] = useState("in");
+    const [price, setPrice] = useState("");
+    const [qty, setQty] = useState("");
+    // Sugere o custo na entrada e o preço de venda na saída; o usuário pode alterar
+    useEffect(() => {
+        setPrice(selectedProduct ? ((type === "in" ? selectedProduct.unitPrice : selectedProduct.salePrice) / 100).toFixed(2) : "");
+    }, [selectedProduct, type]);
+
     useEffect(() => {
         const delayDebounceFn = setTimeout(async () => {
             if (searchTerm.trim().length >= 1 && !selectedProduct) {
@@ -122,7 +130,7 @@ export const MoveForm = () => {
                     {selectedProduct && (
                         <div className="bg-secondary p-4 rounded-md border text-sm space-y-1">
                             <div className="flex justify-between">
-                                <span className="text-muted-foreground">Preço Unitário:</span>
+                                <span className="text-muted-foreground">Custo médio:</span>
                                 <span className="font-medium">{formatCurrency(selectedProduct.unitPrice)}</span>
                             </div>
                             <div className="flex justify-between">
@@ -135,7 +143,7 @@ export const MoveForm = () => {
                     <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-2">
                             <Label htmlFor="type">Tipo</Label>
-                            <Select name="type" defaultValue="in">
+                            <Select name="type" value={type} onValueChange={setType}>
                                 <SelectTrigger>
                                     <SelectValue placeholder="Selecione" />
                                 </SelectTrigger>
@@ -153,6 +161,8 @@ export const MoveForm = () => {
                                 id="quantity"
                                 name="quantity"
                                 type="number"
+                                value={qty}
+                                onChange={e => setQty(e.target.value)}
                                 step="0.01"
                                 placeholder="0.00"
                                 required
@@ -160,6 +170,13 @@ export const MoveForm = () => {
                             <FieldError errors={state?.fieldErrors?.quantity} />
                         </div>
                     </div>
+                </div>
+
+                <div className="space-y-2">
+                    <Label htmlFor="unitPrice">{type === "in" ? "Preço de compra por unidade (R$)" : "Preço de venda por unidade (R$)"}</Label>
+                    <Input id="unitPrice" name="unitPrice" type="number" step="0.01" min="0" required value={price} onChange={e => setPrice(e.target.value)} />
+                    <FieldError errors={state?.fieldErrors?.unitPrice} />
+                    <p className="text-sm font-medium">Total: {formatCurrency(Math.round(Number(qty) * Number(price) * 100))}</p>
                 </div>
 
                 {state?.error && (
