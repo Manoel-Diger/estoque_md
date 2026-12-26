@@ -1,3 +1,4 @@
+import { reasons } from "@/lib/reason"
 import { NextRequest } from "next/server"
 import { getServerApi } from "@/lib/server-api"
 import { iso, range } from "@/lib/period"
@@ -19,8 +20,8 @@ export async function GET(req: NextRequest) {
         const clean = Object.fromEntries(Object.entries(filters).filter(([k, v]) => v && k !== "page"))
         if (type === "moves") {
             res = await all("/api/moves", { ...clean, limit: 100000 })
-            head = ["Data", "Tipo", "Produto", "Quantidade", "Valor unitário", "Total", "Saldo após"]
-            rows = res.data?.map((m: Row) => [date(m.createdAt), m.type === "in" ? "Entrada" : "Saída", m.productName, num(m.quantity), money(m.unitPrice), money(m.total ?? m.unitPrice * m.quantity), num(m.balanceAfter)])
+            head = ["Data", "Tipo", "Produto", "Quantidade", "Valor unitário", "Total", "Saldo após", "Motivo", "Custo unitário", "Faturamento", "Lucro bruto"]
+            rows = res.data?.map((m: Row) => [date(m.createdAt), m.type === "in" ? "Entrada" : "Saída", m.productName, num(m.quantity), money(m.unitPrice), money(m.total ?? m.unitPrice * m.quantity), num(m.balanceAfter), reasons[m.reason] ?? "Não classificada", money(m.unitCost ?? m.unitPrice), m.reason === "sale" ? money(m.total) : "", m.reason === "sale" ? money(m.total - Math.round(m.quantity * m.unitCost)) : ""])
         } else if (type === "products") {
             res = await all("/api/products", { ...clean, limit: 100000 })
             head = ["Produto", "Categoria", "Unidade", "Saldo", "Mínimo", "Máximo", "Custo médio", "Preço de venda", "Valor em estoque"]

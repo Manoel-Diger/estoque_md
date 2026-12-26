@@ -15,6 +15,13 @@
       "when": 1798265345656,
       "tag": "0001_precos",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798268822068,
+      "tag": "0002_motivo",
+      "breakpoints": true
     }
   ]
 }

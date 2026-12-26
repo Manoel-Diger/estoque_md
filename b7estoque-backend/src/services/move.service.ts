@@ -4,7 +4,7 @@ import { moves, NewMove, products } from "../db/schema/index.js";
 import { AppError } from "../utils/apperror.js";
 import { ListMovesInput } from "../validators/move.validator.js";
 
-export const addMove = async (data: Pick<NewMove, 'productId' | 'userId' | 'type' | 'quantity'> & { unitPrice?: number }) => {
+export const addMove = async (data: Pick<NewMove, 'productId' | 'userId' | 'type' | 'quantity' | 'reason'> & { unitPrice?: number }) => {
     return await db.transaction(async (tx) => {
         const productResults = await tx
             .select({
@@ -33,7 +33,10 @@ export const addMove = async (data: Pick<NewMove, 'productId' | 'userId' | 'type
         const product = productResults[0];
         const cost = product.unitPrice; // custo médio atual, em centavos
         // Entrada: preço de compra informado. Saída: preço de venda do cadastro, salvo se informado outro.
-        const unitPrice = data.unitPrice ?? (data.type === 'in' ? cost : product.salePrice);
+        // Só compra e venda têm preço próprio; consumo, perda e ajuste valem o custo médio
+        const unitPrice = data.reason === 'purchase' ? data.unitPrice!
+            : data.reason === 'sale' ? data.unitPrice ?? product.salePrice : cost;
+        if (data.reason === 'sale' && unitPrice <= 0) throw new AppError('Informe o preço de venda', 400);
         const newQty = Number((data.type === 'in' ? currentQty + moveQty : currentQty - moveQty).toFixed(3));
         // Custo médio ponderado: só a entrada altera
         const newCost = data.type === 'out' ? cost
@@ -45,7 +48,7 @@ export const addMove = async (data: Pick<NewMove, 'productId' | 'userId' | 'type
             .values({
                 ...data, unitPrice,
                 total: Math.round(moveQty * unitPrice),
-                unitCost: data.type === 'in' ? unitPrice : cost,
+                unitCost: data.reason === 'purchase' ? unitPrice : cost,
                 balanceAfter: newQty.toString(),
                 productName: product.name
             })
@@ -78,6 +81,8 @@ export const listMoves = async (filters: ListMovesInput) => {
             productId: moves.productId,
             productName: sql<string>`coalesce(${moves.productName}, ${products.name})`,
             total: moves.total,
+            reason: moves.reason,
+            unitCost: moves.unitCost,
             balanceAfter: moves.balanceAfter,
             userId: moves.userId,
             type: moves.type,

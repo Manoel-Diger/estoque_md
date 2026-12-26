@@ -1,35 +1,42 @@
 import { and, eq, ilike, isNull, sql } from "drizzle-orm";
 import { db } from "../db/connection.js";
-import { categories, NewProduct, products } from "../db/schema/index.js";
+import { categories, moves, NewProduct, products } from "../db/schema/index.js";
 import { AppError } from "../utils/apperror.js";
 import * as categoryService from './category.service.js';
 
-export const createProduct = async (data: NewProduct) => {
+const stockMove = (p: typeof products.$inferSelect, userId: string, type: 'in' | 'out', reason: string, qty: number, balance: number) => ({
+    productId: p.id, userId, type, reason, quantity: String(qty), unitPrice: p.unitPrice, unitCost: p.unitPrice,
+    total: Math.round(qty * p.unitPrice), balanceAfter: String(balance), productName: p.name
+});
+
+export const createProduct = async (data: NewProduct, userId: string) => {
     const category = await categoryService.getCategoryById(data.categoryId);
     if (!category) throw new AppError('Categoria não encontrada', 404);
-    const result = await db
-        .insert(products)
-        .values(data)
-        .returning();
-    if (!result[0]) return null;
-    return result[0];
+    // Produto e saldo inicial são gravados juntos, para o histórico nunca ficar incompleto
+    return db.transaction(async (tx) => {
+        const [product] = await tx.insert(products).values(data).returning();
+        const qty = Number(product.quantity);
+        if (qty > 0) await tx.insert(moves).values(stockMove(product, userId, 'in', 'initial', qty, qty));
+        return product;
+    });
 }
 
-export const updateProduct = async (id: string, data: Partial<NewProduct>) => {
+export const updateProduct = async (id: string, data: Partial<NewProduct>, userId: string) => {
     if (data.categoryId) {
         const category = await categoryService.getCategoryById(data.categoryId);
         if (!category) throw new AppError('Categoria não encontrada', 404);
     }
 
     const updateData = { ...data, updatedAt: new Date() };
-    const result = await db
-        .update(products)
-        .set(updateData)
-        .where(eq(products.id, id))
-        .returning();
-
-    if (!result[0]) return null;
-    return result[0];
+    return db.transaction(async (tx) => {
+        const [before] = await tx.select().from(products).where(eq(products.id, id)).for('update');
+        if (!before) return null;
+        const [product] = await tx.update(products).set(updateData).where(eq(products.id, id)).returning();
+        // Quantidade alterada no cadastro vira ajuste no histórico
+        const diff = Number((Number(product.quantity) - Number(before.quantity)).toFixed(3));
+        if (diff !== 0) await tx.insert(moves).values(stockMove(product, userId, diff > 0 ? 'in' : 'out', 'adjustment', Math.abs(diff), Number(product.quantity)));
+        return product;
+    });
 }
 
 export const deleteProduct = async (id: string) => {

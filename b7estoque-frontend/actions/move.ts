@@ -13,6 +13,7 @@ export async function createMoveAction(prevState: any, formData: FormData) {
     type: formData.get('type'),
     quantity: formData.get('quantity'),
     unitPrice: formData.get('unitPrice') || undefined,
+    reason: formData.get('reason'),
   }
 
   // Validate data
@@ -25,12 +26,13 @@ export async function createMoveAction(prevState: any, formData: FormData) {
     }
   }
 
-  const { productId, type, quantity, unitPrice } = validation.data
+  const { productId, type, quantity, unitPrice, reason } = validation.data
 
   const response = await moveService.createMove({
     productId,
     type,
     quantity,
+    reason,
     unitPrice: unitPrice === undefined ? undefined : Math.round(unitPrice * 100),
   });
 

@@ -11,6 +11,7 @@ export const moves = pgTable('moves', {
     type: moveTypeEnum('type').notNull(),
     quantity: numeric('quantity').notNull(),
     unitPrice: integer('unit_price').notNull(),
+    reason: text('reason'), // purchase | sale | consumption | loss | adjustment
     total: integer('total'),
     unitCost: integer('unit_cost'),
     balanceAfter: numeric('balance_after'),

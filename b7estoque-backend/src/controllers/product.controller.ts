@@ -5,7 +5,7 @@ import { AppError } from "../utils/apperror.js";
 
 export const createProduct: RequestHandler = async (req, res) => {
     const data = createProductSchema.parse(req.body);
-    const product = await productService.createProduct(data);
+    const product = await productService.createProduct(data, req.user!.id);
     res.status(201).json({ error: null, data: product });
 }
 
@@ -25,7 +25,7 @@ export const getProduct: RequestHandler = async (req, res) => {
 export const updateProduct: RequestHandler = async (req, res) => {
     const { id } = productIdSchema.parse(req.params);
     const data = updateProductSchema.parse(req.body);
-    const updatedProduct = await productService.updateProduct(id, data);
+    const updatedProduct = await productService.updateProduct(id, data, req.user!.id);
     if (!updatedProduct) throw new AppError('Produto não encontrado', 404);
     res.status(200).json({ error: null, data: updatedProduct });
 }

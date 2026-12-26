@@ -1,4 +1,5 @@
 "use client"
+import { reasons, reasonsByType } from "@/lib/reason";
 
 import { useActionState, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -30,11 +31,13 @@ export const MoveForm = () => {
 
     const [type, setType] = useState("in");
     const [price, setPrice] = useState("");
+    const [reason, setReason] = useState("");
+    const priced = reason === "purchase" || reason === "sale";
     const [qty, setQty] = useState("");
     // Sugere o custo na entrada e o preço de venda na saída; o usuário pode alterar
     useEffect(() => {
-        setPrice(selectedProduct ? ((type === "in" ? selectedProduct.unitPrice : selectedProduct.salePrice) / 100).toFixed(2) : "");
-    }, [selectedProduct, type]);
+        setPrice(selectedProduct ? ((reason !== "sale" ? selectedProduct.unitPrice : selectedProduct.salePrice) / 100).toFixed(2) : "");
+    }, [selectedProduct, reason]);
 
     useEffect(() => {
         const delayDebounceFn = setTimeout(async () => {
@@ -143,7 +146,7 @@ export const MoveForm = () => {
                     <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-2">
                             <Label htmlFor="type">Tipo</Label>
-                            <Select name="type" value={type} onValueChange={setType}>
+                            <Select name="type" value={type} onValueChange={v => { setType(v); setReason(""); }}>
                                 <SelectTrigger>
                                     <SelectValue placeholder="Selecione" />
                                 </SelectTrigger>
@@ -173,11 +176,22 @@ export const MoveForm = () => {
                 </div>
 
                 <div className="space-y-2">
-                    <Label htmlFor="unitPrice">{type === "in" ? "Preço de compra por unidade (R$)" : "Preço de venda por unidade (R$)"}</Label>
-                    <Input id="unitPrice" name="unitPrice" type="number" step="0.01" min="0" required value={price} onChange={e => setPrice(e.target.value)} />
+                    <Label htmlFor="reason">Motivo</Label>
+                    <select id="reason" name="reason" required value={reason} onChange={e => setReason(e.target.value)} className="h-9 w-full rounded-md border bg-background px-3 text-sm">
+                        <option value="">Selecione o motivo</option>
+                        {reasonsByType[type].map(r => <option key={r} value={r}>{reasons[r]}</option>)}
+                    </select>
+                    <FieldError errors={state?.fieldErrors?.reason} />
+                    {reason && !priced && <p className="text-sm text-muted-foreground">Valorizado pelo custo médio. Não gera receita nem lucro.</p>}
+                </div>
+
+                {priced && <div className="space-y-2">
+                    <Label htmlFor="unitPrice">{reason === "purchase" ? "Preço de compra por unidade (R$)" : "Preço de venda por unidade (R$)"}</Label>
+                    <Input id="unitPrice" name="unitPrice" type="number" step="0.01" min={reason === "sale" ? "0.01" : "0"} required value={price} onChange={e => setPrice(e.target.value)} />
                     <FieldError errors={state?.fieldErrors?.unitPrice} />
                     <p className="text-sm font-medium">Total: {formatCurrency(Math.round(Number(qty) * Number(price) * 100))}</p>
-                </div>
+                    {reason === "sale" && selectedProduct && <p className="text-sm">Lucro bruto: {formatCurrency(Math.round(Number(qty) * (Number(price) * 100 - selectedProduct.unitPrice)))}</p>}
+                </div>}
 
                 {state?.error && (
                     <div className="text-red-500 text-sm p-2 bg-red-50 rounded">
